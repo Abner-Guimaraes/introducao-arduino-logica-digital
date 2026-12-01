@@ -95,76 +95,46 @@
 
 	\vspace*{0.2cm}
 
-	\section{Introdu\c{c}\~{a}o \`{a} pr\'{a}tica com Arduino}
+	\begin{itemize}
+		\item Introdu\c{c}\~{a}o \`{a} pr\'{a}tica com Arduino
 
-		Esta Atividade Pr\'{a}tica apresenta a plataforma Arduino, come\c{c}ando pelo \textit{hardware} (a parte f\'{i}sica) da placa Arduino UNO R3 SMD (\textit{Surface Mounted Device}, vers\~{a}o em que o microcontrolador \'{e} soldado na superf\'{i}cie da placa). O objetivo \'{e} compreender os principais componentes da placa, a fun\c{c}\~{a}o de cada pino e a rela\c{c}\~{a}o do Arduino com os conceitos de l\'{o}gica digital j\'{a} estudados (n\'{i}veis l\'{o}gicos 0 e 1, entradas e sa\'{i}das), antes da montagem dos circuitos e da programa\c{c}\~{a}o dos \textit{sketches}, nome dado aos programas escritos para o Arduino.
+		Nesta Atividade Pr\'{a}tica iremos apresentar a plataforma Arduino, come\c{c}ando pelo hardware da placa \textit{Arduino UNO R3 SMD}. O objetivo \'{e} que voc\^{e} compreenda os principais componentes da placa, a fun\c{c}\~{a}o de cada pino e como o Arduino se relaciona com os conceitos de l\'{o}gica digital j\'{a} estudados (n\'{i}veis l\'{o}gicos 0 e 1, entradas e sa\'{i}das), antes de partirmos para a montagem de circuitos e a programa\c{c}\~{a}o de sketches.
 
-	\section{Teoria}
+		\item Teoria
 
-		O Arduino \'{e} uma plataforma de prototipagem eletr\^{o}nica \textit{open-source} (de c\'{o}digo aberto, ou seja, o projeto da placa e os programas s\~{a}o p\'{u}blicos e livres): um microcontrolador program\'{a}vel por meio de uma \textit{IDE} (\textit{Integrated Development Environment}, ou ambiente de desenvolvimento integrado) pr\'{o}pria, que substitui por \textit{software} as fun\c{c}\~{o}es antes fixas nos \textit{CI} (circuitos integrados) de portas l\'{o}gicas.
-
-		\subsection{A placa Arduino UNO R3 SMD}
-
-		A Figura~\ref{fig.arduino.views} mostra a placa utilizada nas atividades. Os principais componentes est\~{a}o numerados na figura e s\~{a}o descritos a seguir.
+		O Arduino \'{e} uma plataforma de prototipagem eletr\^{o}nica \textit{open-source}: um microcontrolador program\'{a}vel via \textit{IDE} pr\'{o}pria, que substitui por software as fun\c{c}\~{o}es antes fixas em \textit{CI} de portas l\'{o}gicas.
 
 		\begin{figure}[H]
 			\centering
-			\begin{tikzpicture}
-				\node[anchor=south west,inner sep=0] (img) at (0,0) {\includegraphics[width=0.55\linewidth]{Figuras/arduino_io_labeled.png}};
-				\begin{scope}[x={(img.south east)},y={(img.north west)}]
-					\ifgrade
-						\draw[blue!40,very thin,step=0.05] (0,0) grid (1,1);
-						\foreach \t in {0,0.1,...,1.01} {
-							\node[blue,font=\tiny,below] at (\t,0) {\t};
-							\node[blue,font=\tiny,left] at (0,\t) {\t};
-						}
-					\fi
-					% posições (x,y) de 0 a 1 sobre a imagem: ajuste conforme a sua foto
-					\node[num] at (0.06,0.74) {1};   % conector USB
-					\node[num] at (0.06,0.22) {2};   % jack de alimentação
-					\node[num] at (0.20,0.88) {3};   % botão reset
-					\node[num] at (0.56,0.47) {4};   % microcontrolador ATmega328P
-					\node[num] at (0.66,0.93) {5};   % pinos digitais 0-13
-					\node[num] at (0.84,0.07) {6};   % pinos analógicos A0-A5
-					\node[num] at (0.52,0.07) {7};   % pinos de alimentação
-					\node[num] at (0.36,0.72) {8};   % leds L, TX e RX
-				\end{scope}
-			\end{tikzpicture}
-			\caption{Arduino UNO R3 SMD e seus principais componentes.}
+			\includegraphics[width=0.6\linewidth]{Figuras/arduino_io_labeled.png}
+			\caption{Arduino UNO R3 SMD.}
 			\label{fig.arduino.views}
 		\end{figure}
 
-		\begin{itemize}
-			\item[\bola{1}] \textbf{Conector USB}: liga a placa ao computador, por onde o \textit{sketch} \'{e} enviado e por onde a placa \'{e} alimentada (5\,V);
-			\item[\bola{2}] \textbf{Conector de alimenta\c{c}\~{a}o} (\textit{jack}): permite alimentar a placa com uma fonte externa de 7 a 12\,V;
-			\item[\bola{3}] \textbf{Bot\~{a}o \textit{reset}}: reinicia a placa, fazendo o programa come\c{c}ar novamente do in\'{i}cio;
-			\item[\bola{4}] \textbf{Microcontrolador ATmega328P}: o ``c\'{e}rebro'' da placa, onde o programa \'{e} armazenado e executado;
-			\item[\bola{5}] \textbf{Pinos digitais (0 a 13)}: entradas e sa\'{i}das que trabalham apenas com os n\'{i}veis l\'{o}gicos 0 e 1;
-			\item[\bola{6}] \textbf{Pinos anal\'{o}gicos (A0 a A5)}: entradas que leem uma tens\~{a}o entre 0 e 5\,V, usadas para sensores;
-			\item[\bola{7}] \textbf{Pinos de alimenta\c{c}\~{a}o}: 5\,V, 3,3\,V, GND (terra, refer\^{e}ncia de 0\,V) e Vin;
-			\item[\bola{8}] \textbf{\textit{Leds} indicadores}: L (ligado ao pino 13), TX e RX (piscam durante a comunica\c{c}\~{a}o com o computador).
-		\end{itemize}
-
-		As principais caracter\'{i}sticas t\'{e}cnicas do microcontrolador \bola{4} e dos pinos \bola{5}, \bola{6} e \bola{7} da Figura~\ref{fig.arduino.views} s\~{a}o:
+		Principais caracter\'{i}sticas t\'{e}cnicas do \textbf{Arduino UNO R3 SMD}:
 
 		\begin{itemize}
-			\item \textbf{Microcontrolador}: ATmega328P, com \textit{clock} (frequ\^{e}ncia de opera\c{c}\~{a}o) de 16~MHz;
-			\item \textbf{Mem\'{o}ria}: \textit{Flash} de 32~KB (onde fica o programa), SRAM de 2~KB (vari\'{a}veis) e EEPROM de 1~KB (dados que n\~{a}o se apagam ao desligar a placa);
-			\item \textbf{E/S digital}: 14 pinos (0--13), com n\'{i}veis \textit{HIGH} (alto) e \textit{LOW} (baixo); 6 deles, marcados com \textasciitilde{}, possuem sa\'{i}da PWM (\textit{Pulse Width Modulation}, modula\c{c}\~{a}o por largura de pulso);
-			\item \textbf{E/S anal\'{o}gica}: 6 pinos (A0--A5), com conversor anal\'{o}gico-digital (ADC) de 10 bits;
-			\item \textbf{Alimenta\c{c}\~{a}o}: 5\,V pelo USB ou 7--12\,V pelo \textit{jack} ou pelo pino Vin; n\'{i}vel l\'{o}gico 5\,V (alto) e 0\,V (baixo).
+			\item \textbf{Microcontrolador}: ATmega328P, clock 16~MHz;
+			\item \textbf{Mem\'{o}ria}: Flash 32~KB (programa), SRAM 2~KB, EEPROM 1~KB;
+			\item \textbf{E/S digital}: 14 pinos (0--13), \textit{HIGH}/\textit{LOW}; 6 com sa\'{i}da PWM (\textasciitilde{});
+			\item \textbf{E/S anal\'{o}gica}: 6 pinos (A0--A5), ADC de 10 bits;
+			\item \textbf{Alimenta\c{c}\~{a}o}: 5V via USB ou 7--12V via Jack/Vin; n\'{i}vel l\'{o}gico 5V (alto) / 0V (baixo).
 		\end{itemize}
+
+		Para consulta detalhada de cada pino (fun\c{c}\~{a}o, porta do microcontrolador e recursos especiais), veja o diagrama de \textit{pinout} completo na Figura~\ref{fig.arduino.views}.
 
 		% ===================== PÁGINA 2: ARDUINO IDE =====================
+		\newpage
 
-		\subsection{Usando a Arduino IDE}
+		\item Usando a Arduino IDE
 
-		A Arduino \textit{IDE} \'{e} o programa do computador em que o c\'{o}digo (o \textit{sketch}) \'{e} escrito, compilado e enviado \`{a} placa pelo cabo USB. A Figura~\ref{fig.ide} mostra a janela da \textit{IDE} (vers\~{a}o 2.x), com os elementos utilizados nas atividades numerados de 1 a 7.
+		A \textit{Arduino IDE} \'{e} o programa do computador onde escrevemos o c\'{o}digo (chamado de \textit{sketch}), o compilamos e o enviamos para a placa pelo cabo USB. A Figura~\ref{fig.ide} mostra a janela da IDE (vers\~{a}o 2.x) e os elementos que usaremos na aula.
 
 		\begin{figure}[H]
 			\centering
 			% Print original disponível em Figuras/arduino_ide.png
 			\begin{tikzpicture}[x=1cm,y=1cm,
+				num/.style={circle,fill=red!80!black,text=white,font=\footnotesize\bfseries,inner sep=1.2pt,minimum size=14pt},
 				seta/.style={red!80!black,thick,-latex},
 				btn/.style={circle,fill=idebtn,text=white,minimum size=15pt,inner sep=0pt,font=\small\bfseries}]
 				% ---------- janela ----------
@@ -237,17 +207,23 @@
 			\label{fig.ide}
 		\end{figure}
 
-		Na barra de ferramentas, o bot\~{a}o \textbf{Verificar} (\textit{Verify}, \bola{1} na Figura~\ref{fig.ide}) compila o c\'{o}digo e indica os erros encontrados, sem envi\'{a}-lo \`{a} placa. O bot\~{a}o \textbf{Carregar} (\textit{Upload}, \bola{2}) compila o c\'{o}digo e o envia \`{a} placa. Antes do primeiro envio, a placa (Arduino UNO) e a porta USB em que ela est\'{a} conectada devem ser escolhidas no menu \textbf{Placa e porta} (\textit{Select Board}, \bola{3}).
-
-		No canto direito da barra ficam o \textbf{Plotter Serial} (\textit{Serial Plotter}, \bola{4}), que desenha um gr\'{a}fico com os valores enviados pela placa, e o \textbf{Monitor Serial} (\textit{Serial Monitor}, \bola{5}), que mostra esses valores como texto. O c\'{o}digo \'{e} escrito no \textbf{editor} \bola{6}, e as mensagens da compila\c{c}\~{a}o, como o espa\c{c}o de mem\'{o}ria ocupado e os erros, aparecem no painel de \textbf{sa\'{i}da} (\textit{Output}, \bola{7}).
+		\vspace{-6pt}
+		\begin{center}\small
+		\begin{tabular}{cl@{\qquad}cl}
+			\textbf{1} & \textbf{Verificar} (\textit{Verify}): compila e mostra erros & \textbf{5} & \textbf{Monitor Serial}: texto enviado pela placa\\
+			\textbf{2} & \textbf{Carregar} (\textit{Upload}): compila e envia & \textbf{6} & \textbf{Editor}: onde escrevemos o c\'{o}digo\\
+			\textbf{3} & \textbf{Placa e porta} (\textit{Select Board}) & \textbf{7} & \textbf{Sa\'{i}da} (\textit{Output}): mensagens e erros\\
+			\textbf{4} & \textbf{Plotter Serial}: gr\'{a}fico dos valores & & \\
+		\end{tabular}
+		\end{center}
 
 		% ESPAÇO RESERVADO: metade de baixo da página 2 (a definir)
 
 		% ===================== PÁGINA 3: CÓDIGO BÁSICO =====================
 		\newpage
-		\subsection{Estrutura de um programa}
+		\item Estrutura de um programa
 
-		O programa do Arduino, chamado de \textit{sketch}, \'{e} escrito em C/C++ e sempre tem duas fun\c{c}\~{o}es obrigat\'{o}rias. A fun\c{c}\~{a}o \texttt{setup()} \'{e} executada \textbf{uma \'{u}nica vez}, quando a placa \'{e} ligada ou reiniciada, e serve para configurar os pinos. A fun\c{c}\~{a}o \texttt{loop()} \'{e} executada logo em seguida e \textbf{se repete continuamente durante a execu\c{c}\~{a}o do sistema}, enquanto a placa estiver ligada: \'{e} nela que fica a l\'{o}gica do circuito, como mostra a Figura~\ref{fig.estrutura}.
+		O programa do Arduino, chamado de \textit{sketch}, \'{e} escrito em C/C++ e sempre tem duas fun\c{c}\~{o}es obrigat\'{o}rias. A fun\c{c}\~{a}o \texttt{setup()} \'{e} executada \textbf{uma \'{u}nica vez}, quando a placa \'{e} ligada ou reiniciada, e serve para configurar os pinos. A fun\c{c}\~{a}o \texttt{loop()} \'{e} executada logo em seguida e \textbf{se repete para sempre}: \'{e} nela que fica a l\'{o}gica do circuito, como mostra a Figura~\ref{fig.estrutura}.
 
 		Essa \'{e} a principal diferen\c{c}a em rela\c{c}\~{a}o aos \textit{CI}: a fun\c{c}\~{a}o de uma porta l\'{o}gica \'{e} fixa e, para mudar o circuito, \'{e} preciso trocar o \textit{CI} e refazer as liga\c{c}\~{o}es. No Arduino, a fun\c{c}\~{a}o \'{e} definida pelo programa. No exemplo da Figura~\ref{fig.estrutura}, o Arduino se comporta como uma porta \textit{NOT}; trocando \texttt{!A} por \texttt{A} ele vira uma liga\c{c}\~{a}o direta, sem mexer em nenhum fio.
 
@@ -268,7 +244,7 @@
 						\}};
 					\draw[decorate,decoration={brace,amplitude=5pt},thick] (6.5,-0.05) -- (6.5,-1.25) node[midway,right=7pt,align=left,font=\footnotesize] {nomes dos pinos\\e vari\'{a}veis};
 					\draw[decorate,decoration={brace,amplitude=5pt},thick] (6.5,-1.45) -- (6.5,-2.95) node[midway,right=7pt,align=left,font=\footnotesize] {executa\\uma vez};
-					\draw[decorate,decoration={brace,amplitude=5pt},thick] (6.5,-3.15) -- (6.5,-4.6) node[midway,right=7pt,align=left,font=\footnotesize] {repete durante\\a execu\c{c}\~{a}o};
+					\draw[decorate,decoration={brace,amplitude=5pt},thick] (6.5,-3.15) -- (6.5,-4.6) node[midway,right=7pt,align=left,font=\footnotesize] {repete\\para sempre};
 				\end{tikzpicture}
 			\caption{Estrutura de um programa.}
 			\label{fig.estrutura}
@@ -287,7 +263,7 @@
 		% ===================== PÁGINA 4: LIGAÇÃO COM A BANCADA =====================
 		\newpage
 
-		\subsection{Liga\c{c}\~{a}o do Arduino com a bancada}
+		\item Liga\c{c}\~{a}o do Arduino com a bancada
 
 		O Arduino e os \textit{CI} da bancada trabalham com os mesmos n\'{i}veis l\'{o}gicos (5\,V para 1 e 0\,V para 0). Por isso, os pinos do Arduino podem ser ligados diretamente, com fios, aos conectores das chaves, dos \textit{leds} e das pastilhas. Um pino configurado como \texttt{OUTPUT} faz o papel de uma chave: ele fornece o n\'{i}vel l\'{o}gico. Um pino configurado como \texttt{INPUT} faz o papel de um \textit{led}: ele l\^{e} o n\'{i}vel l\'{o}gico, como mostra a Figura~\ref{fig.ligacao}.
 
@@ -319,6 +295,8 @@
 		\end{figure}
 
 		O \textbf{GND do Arduino deve sempre ser ligado ao GND da bancada}; sem essa liga\c{c}\~{a}o os sinais n\~{a}o t\^{e}m refer\^{e}ncia e o circuito n\~{a}o funciona. O Arduino \'{e} alimentado pelo cabo USB e os \textit{CI} pela bancada, por isso \textbf{nunca ligue o 5V do Arduino no +5V da bancada}. A bancada tamb\'{e}m possui sa\'{i}das de +12V, $-$12V e VADJ: \textbf{nunca} ligue essas tens\~{o}es em um pino do Arduino, pois isso queima o microcontrolador. Os pinos D0 e D1 s\~{a}o usados pela comunica\c{c}\~{a}o USB e n\~{a}o devem ser utilizados. Por fim, \textbf{nunca} ligue uma chave da bancada e um pino \texttt{OUTPUT} do Arduino no mesmo ponto: duas sa\'{i}das ligadas juntas podem danificar os componentes.
+
+	\end{itemize}
 
 		\newpage
 		% ===================== FIM DAS PÁGINAS 2 E 3 =====================
