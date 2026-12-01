@@ -1,0 +1,114 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage[american]{circuitikz}
+\usetikzlibrary{calc}
+
+\renewcommand{\figurename}{Figura}
+\pagestyle{plain}
+\setlength{\parindent}{1.5em}
+
+\begin{document}
+
+\noindent\textbf{UNIVERSIDADE FEDERAL DE ALFENAS}\\
+Departamento de Ciência da Computação - ICEx\\
+\textbf{Disciplina:} DCE820 Laboratório de Lógica Digital\\
+\textbf{Professor:} Eliseu César Miguel \quad \textbf{Monitor:} Abner\\
+\textbf{Divulgação em 12/11/2026} \quad Atividades Práticas
+
+\medskip
+
+Para solucionar esse problema, você vai considerar um avião a jato que monitora seus motores por meio
+de três sensores: $R$ (rotação), $P$ (pressão) e $T$ (temperatura) (Figura~\ref{fig:aviao}). A saída de cada sensor vale $0$
+apenas quando, respectivamente, a rotação for $< 4.800$ rpm, a pressão for $< 1{,}33$ N/m$^2$ e a
+temperatura for $< 93{,}3\,^{\circ}$C. A cabine possui uma luz de advertência $W$, apresentada em um
+\emph{led} da bancada, que deve acender ($W = 1$) sempre que a temperatura do motor for
+$\geq 93{,}3\,^{\circ}$C e, ao mesmo tempo, a pressão for $\geq 1{,}33$ N/m$^2$ ou a rotação for
+$< 4.800$ rpm. Nos demais casos, $W = 0$.
+
+Os sensores $R$ e $P$ serão representados por níveis lógicos $0$ e $1$ nas chaves do \emph{protoboard}.
+O sensor $T$, entretanto, será um sensor de temperatura NTC real, ligado a uma entrada analógica do
+Arduino (Figura~\ref{fig:ntc}), e o calor da sua mão fará o papel do motor superaquecido. O Arduino lê o
+NTC como um valor $N \in [0, 1023]$, e não como um nível lógico. Você deverá, portanto, transformar $N$
+em $T \in \{0, 1\}$ e utilizar $T$, $P$ e $R$ em um circuito lógico projetado por você para controlar
+$W$. Esse circuito poderá ser implementado no Arduino, nas pastilhas do \emph{protoboard} ou combinando
+os dois.
+
+Durante todo o funcionamento, o Monitor Serial deverá apresentar $N$, $T$, $P$, $R$ e $W$, como um
+painel de instrumentos da cabine, e todas as combinações de $T$, $P$ e $R$ deverão ser verificadas.
+Finalmente, a luz $W$ não poderá piscar quando a temperatura estiver próxima do valor que separa
+$T = 0$ de $T = 1$.
+
+Projete uma solução para este sistema!
+
+\vfill
+\begin{center}
+\textbf{\textit{Bom Trabalho a Todos!}}\\
+\textit{Eliseu César Miguel}\\
+\textit{Abner Gomes Guimarães}\\
+\textit{Esta atividade foi elaborada utilizando-se \LaTeX}
+\end{center}
+
+\newpage
+
+% ---------------- Página 2: pastilhas de apoio ----------------
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\textwidth]{Figuras/jato_sensores.pdf}
+\caption{Sensores do motor e luz de advertência do avião.}
+\label{fig:aviao}
+\end{figure}
+
+\begin{figure}[H]
+\begin{minipage}[c]{0.32\textwidth}
+\centering
+\begin{circuitikz}[scale=0.85, transform shape]
+  \draw (0,2.4) node[above] {A0 (Arduino)} to[thermistor ntc, l=NTC, o-] (0,0) node[below] {GND (Arduino)};
+\end{circuitikz}
+\caption{Ligação do sensor NTC.}
+\label{fig:ntc}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.64\textwidth}
+\textbf{Dica 1:} \texttt{analogRead(pino)} lê a tensão de uma entrada analógica (A0 a A5) e devolve um
+valor de $0$ (0~V) a $1023$ (5~V). O NTC é ligado diretamente no Arduino, com uma perna no A0 e a outra
+no GND, e o resistor interno é ativado com \texttt{INPUT\_PULLUP}, como na Atividade 5. Nunca ligue
+o 5V do Arduino no +5V da bancada e mantenha os GND interligados.
+
+\medskip
+\textbf{Dica 2:} antes de projetar o circuito de $W$, use o Monitor Serial para conhecer o
+sensor. Envie o valor de $N$ ao computador a cada meio segundo e anote o que aparece com o sensor parado,
+à temperatura da sala, e enquanto você o segura entre os dedos. O valor sobe ou desce quando o sensor
+esquenta? Quanto tempo ele leva para mudar e para voltar? Com o sensor parado, $N$ fica sempre igual?
+O \emph{Plotter Serial} mostra esses mesmos valores como um gráfico ao longo do tempo.
+\end{minipage}
+\end{figure}
+
+\vspace{0.5em}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.3\textwidth}
+  \centering
+  \includegraphics[width=0.75\textwidth]{Figuras/ci7408.png}
+  \caption{Portas AND}
+\end{subfigure}
+\begin{subfigure}{0.3\textwidth}
+  \centering
+  \includegraphics[width=0.75\textwidth]{Figuras/ci7432.png}
+  \caption{Portas OR}
+\end{subfigure}
+\begin{subfigure}{0.3\textwidth}
+  \centering
+  \includegraphics[width=0.75\textwidth]{Figuras/ci7404.png}
+  \caption{Portas NOT}
+\end{subfigure}
+\caption{CI de portas lógicas}
+\end{figure}
+
+\end{document}

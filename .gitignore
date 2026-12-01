@@ -1,0 +1,22 @@
+# Arquivos auxiliares do LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.bbl
+*.blg
+*.nav
+*.snm
+
+# Arduino IDE / sistema
+build/
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/

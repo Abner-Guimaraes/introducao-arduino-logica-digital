@@ -1,0 +1,686 @@
+\documentclass[a4paper,12pt]{article}
+%%pagina 2 e 3 vou colocar mais teoria, estou pensando em explicar um pouco como utilizar  o Basico da IDE arduino e na pagina 3 explicar o basico de código como #define, setup() void loop(), explicar coisas basicas para que o pessoal consiga fazer as 5 primeiras atividades
+
+%% pagina 2 tem que conter imagens da IDE com fotos essenviasi para aprender a usar o basico
+%% pagina 3 explicando funçções basicas de C/C++ para arduino como void loop void setup e etc
+
+%% meu pensamento: esse documento vai conter 5 atividades basicas de arduino mostrando o código para explicar a eles sobre o arduino, IDE, códiog e etc
+
+%% apos eles compreender as 5 atividades e o basico. ai sim fazer uma ou mais 5 atividades sem o código, apenas com o texto para eles codar e me mostrar a saida no arduino. ou mostrar a saida do arduino para fazer algo no protoboard, lembrando que o arduino é para automatizar
+\usepackage{amsmath,amsfonts,amssymb,amscd,bezier,amstext,makeidx,geometry,graphicx,subfig,indentfirst,multirow,float}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage[american]{circuitikz}
+\usetikzlibrary{circuits.logic.US,decorations.pathreplacing,arrows.meta}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+% bolinha numerada (mesmo estilo da Figura 2)
+\DeclareRobustCommand{\bola}[1]{\tikz[baseline=(b.base)]\node[circle,fill=red!80!black,text=white,font=\scriptsize\bfseries,inner sep=0.8pt,minimum size=11pt](b){#1};}
+% estilo dos marcadores numerados usados dentro das figuras (Figuras 1 e 2)
+\tikzset{num/.style={circle,fill=red!80!black,text=white,font=\footnotesize\bfseries,inner sep=1.2pt,minimum size=14pt}}
+% Para posicionar os marcadores sobre a foto da Figura 1, troque \gradefalse
+% por \gradetrue: aparece uma grade de 0 a 1 por cima da imagem. Depois volte para \gradefalse.
+\newif\ifgrade
+\gradefalse
+
+\geometry{hmargin={1.0cm,1.0cm},vmargin={3cm,1.5cm}}
+
+\pagestyle{empty}
+\numberwithin{equation}{section}
+
+% ---------- Estilo dos códigos Arduino ----------
+% Paleta da Arduino IDE 2 (tema claro): cores principais do documento
+\definecolor{ideteal}{HTML}{006468}    % barra de ferramentas (cor principal)
+\definecolor{idebtn}{HTML}{00979D}     % botões e palavras-chave (void, bool)
+\definecolor{idelaranja}{HTML}{D35400} % funções (setup, pinMode...)
+\definecolor{idepre}{HTML}{728E00}     % #define
+\definecolor{idecoment}{HTML}{95A5A6}  % comentários
+\definecolor{idetexto}{HTML}{4E5B61}   % texto normal do código
+\definecolor{idecinza}{HTML}{F3F3F3}   % fundo da barra lateral
+\definecolor{idemenu}{HTML}{2D2D2D}    % barra de menus
+\colorlet{ardlaranja}{idelaranja}
+\colorlet{ardazul}{idebtn}
+\colorlet{ardcinza}{idecoment}
+
+\lstdefinestyle{arduino}{
+	language=C++,
+	basicstyle=\ttfamily\small\color{idetexto},
+	keywordstyle=\color{idebtn},
+	keywordstyle=[2]\color{idelaranja},
+	directivestyle=\color{idepre},
+	commentstyle=\color{idecoment},
+	morekeywords={bool},
+	morekeywords=[2]{setup,loop,pinMode,digitalWrite,digitalRead,delay,millis,micros,analogRead,Serial,begin,print,println},
+	frame=none,
+	xleftmargin=10pt,
+	xrightmargin=10pt,
+	aboveskip=8pt,
+	belowskip=8pt,
+	columns=fullflexible,
+	keepspaces=true,
+	showstringspaces=false,
+	breaklines=true,
+	captionpos=t,
+	abovecaptionskip=4pt,
+	literate=
+		{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+		{â}{{\^a}}1 {ê}{{\^e}}1 {ô}{{\^o}}1 {ã}{{\~a}}1 {õ}{{\~o}}1
+		{ç}{{\c{c}}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1
+		{Ú}{{\'U}}1 {Ç}{{\c{C}}}1 {·}{{$\cdot$}}1
+}
+\lstset{style=arduino}
+% os códigos passam a ter legenda "Código N" e podem ser citados com \ref
+\renewcommand{\lstlistingname}{C\'{o}digo}
+
+\begin{document}
+
+	\baselineskip=15pt
+	\pagestyle{plain} \pagenumbering{arabic}
+
+	\vspace*{-2.5cm}
+
+	\textbf{UNIVERSIDADE FEDERAL DE ALFENAS}
+
+	Curso de Ci\^{e}ncias da Computa\c{c}\~{a}o - Dep. de Ci\^{e}ncias Exatas
+
+	\textbf{Disciplina:} Laborat\'{o}rio de L\'{o}gica Digital
+
+	\textbf{Professor:} Eliseu C\'{e}sar Miguel
+
+	\textbf{Monitor:} Abner
+
+	\vspace*{0.2cm}
+
+	\section{Introdu\c{c}\~{a}o \`{a} pr\'{a}tica com Arduino}
+
+		Esta Atividade Pr\'{a}tica apresenta a plataforma Arduino, come\c{c}ando pelo \textit{hardware} (a parte f\'{i}sica) da placa Arduino UNO R3 SMD (\textit{Surface Mounted Device}, vers\~{a}o em que o microcontrolador \'{e} soldado na superf\'{i}cie da placa). O objetivo \'{e} compreender os principais componentes da placa, a fun\c{c}\~{a}o de cada pino e a rela\c{c}\~{a}o do Arduino com os conceitos de l\'{o}gica digital j\'{a} estudados (n\'{i}veis l\'{o}gicos 0 e 1, entradas e sa\'{i}das), antes da montagem dos circuitos e da programa\c{c}\~{a}o dos \textit{sketches}, nome dado aos programas escritos para o Arduino.
+
+	\section{Teoria}
+
+		O Arduino \'{e} uma plataforma de prototipagem eletr\^{o}nica \textit{open-source} (de c\'{o}digo aberto, ou seja, o projeto da placa e os programas s\~{a}o p\'{u}blicos e livres): um microcontrolador program\'{a}vel por meio de uma \textit{IDE} (\textit{Integrated Development Environment}, ou ambiente de desenvolvimento integrado) pr\'{o}pria, que substitui por \textit{software} as fun\c{c}\~{o}es antes fixas nos \textit{CI} (circuitos integrados) de portas l\'{o}gicas.
+
+		\subsection{A placa Arduino UNO R3 SMD}
+
+		A Figura~\ref{fig.arduino.views} mostra a placa utilizada nas atividades. Os principais componentes est\~{a}o numerados na figura e s\~{a}o descritos a seguir.
+
+		\begin{figure}[H]
+			\centering
+			\begin{tikzpicture}
+				\node[anchor=south west,inner sep=0] (img) at (0,0) {\includegraphics[width=0.55\linewidth]{Figuras/arduino_io_labeled.png}};
+				\begin{scope}[x={(img.south east)},y={(img.north west)}]
+					\ifgrade
+						\draw[blue!40,very thin,step=0.05] (0,0) grid (1,1);
+						\foreach \t in {0,0.1,...,1.01} {
+							\node[blue,font=\tiny,below] at (\t,0) {\t};
+							\node[blue,font=\tiny,left] at (0,\t) {\t};
+						}
+					\fi
+					% posições (x,y) de 0 a 1 sobre a imagem: ajuste conforme a sua foto
+					\node[num] at (0.06,0.74) {1};   % conector USB
+					\node[num] at (0.06,0.22) {2};   % jack de alimentação
+					\node[num] at (0.20,0.88) {3};   % botão reset
+					\node[num] at (0.56,0.47) {4};   % microcontrolador ATmega328P
+					\node[num] at (0.66,0.93) {5};   % pinos digitais 0-13
+					\node[num] at (0.84,0.07) {6};   % pinos analógicos A0-A5
+					\node[num] at (0.52,0.07) {7};   % pinos de alimentação
+					\node[num] at (0.36,0.72) {8};   % leds L, TX e RX
+				\end{scope}
+			\end{tikzpicture}
+			\caption{Arduino UNO R3 SMD e seus principais componentes.}
+			\label{fig.arduino.views}
+		\end{figure}
+
+		\begin{itemize}
+			\item[\bola{1}] \textbf{Conector USB}: liga a placa ao computador, por onde o \textit{sketch} \'{e} enviado e por onde a placa \'{e} alimentada (5\,V);
+			\item[\bola{2}] \textbf{Conector de alimenta\c{c}\~{a}o} (\textit{jack}): permite alimentar a placa com uma fonte externa de 7 a 12\,V;
+			\item[\bola{3}] \textbf{Bot\~{a}o \textit{reset}}: reinicia a placa, fazendo o programa come\c{c}ar novamente do in\'{i}cio;
+			\item[\bola{4}] \textbf{Microcontrolador ATmega328P}: o ``c\'{e}rebro'' da placa, onde o programa \'{e} armazenado e executado;
+			\item[\bola{5}] \textbf{Pinos digitais (0 a 13)}: entradas e sa\'{i}das que trabalham apenas com os n\'{i}veis l\'{o}gicos 0 e 1;
+			\item[\bola{6}] \textbf{Pinos anal\'{o}gicos (A0 a A5)}: entradas que leem uma tens\~{a}o entre 0 e 5\,V, usadas para sensores;
+			\item[\bola{7}] \textbf{Pinos de alimenta\c{c}\~{a}o}: 5\,V, 3,3\,V, GND (terra, refer\^{e}ncia de 0\,V) e Vin;
+			\item[\bola{8}] \textbf{\textit{Leds} indicadores}: L (ligado ao pino 13), TX e RX (piscam durante a comunica\c{c}\~{a}o com o computador).
+		\end{itemize}
+
+		As principais caracter\'{i}sticas t\'{e}cnicas do microcontrolador \bola{4} e dos pinos \bola{5}, \bola{6} e \bola{7} da Figura~\ref{fig.arduino.views} s\~{a}o:
+
+		\begin{itemize}
+			\item \textbf{Microcontrolador}: ATmega328P, com \textit{clock} (frequ\^{e}ncia de opera\c{c}\~{a}o) de 16~MHz;
+			\item \textbf{Mem\'{o}ria}: \textit{Flash} de 32~KB (onde fica o programa), SRAM de 2~KB (vari\'{a}veis) e EEPROM de 1~KB (dados que n\~{a}o se apagam ao desligar a placa);
+			\item \textbf{E/S digital}: 14 pinos (0--13), com n\'{i}veis \textit{HIGH} (alto) e \textit{LOW} (baixo); 6 deles, marcados com \textasciitilde{}, possuem sa\'{i}da PWM (\textit{Pulse Width Modulation}, modula\c{c}\~{a}o por largura de pulso);
+			\item \textbf{E/S anal\'{o}gica}: 6 pinos (A0--A5), com conversor anal\'{o}gico-digital (ADC) de 10 bits;
+			\item \textbf{Alimenta\c{c}\~{a}o}: 5\,V pelo USB ou 7--12\,V pelo \textit{jack} ou pelo pino Vin; n\'{i}vel l\'{o}gico 5\,V (alto) e 0\,V (baixo).
+		\end{itemize}
+
+		% ===================== PÁGINA 2: ARDUINO IDE =====================
+
+		\subsection{Usando a Arduino IDE}
+
+		A Arduino \textit{IDE} \'{e} o programa do computador em que o c\'{o}digo (o \textit{sketch}) \'{e} escrito, compilado e enviado \`{a} placa pelo cabo USB. A Figura~\ref{fig.ide} mostra a janela da \textit{IDE} (vers\~{a}o 2.x), com os elementos utilizados nas atividades numerados de 1 a 7.
+
+		\begin{figure}[H]
+			\centering
+			% Print original disponível em Figuras/arduino_ide.png
+			\begin{tikzpicture}[x=1cm,y=1cm,
+				seta/.style={red!80!black,thick,-latex},
+				btn/.style={circle,fill=idebtn,text=white,minimum size=15pt,inner sep=0pt,font=\small\bfseries}]
+				% ---------- janela ----------
+				\draw[gray!70] (0,0) rectangle (17,9.6);
+				% barra de menus
+				\fill[idemenu] (0,9.1) rectangle (17,9.6);
+				\node[anchor=west,font=\footnotesize,text=white] at (0.1,9.35) {File \quad Edit \quad Sketch \quad Tools \quad Help};
+				% barra de ferramentas
+				\fill[ideteal] (0,8.3) rectangle (17,9.1);
+				\node[btn] (ver) at (0.5,8.7) {$\checkmark$};
+				\node[btn] (car) at (1.15,8.7) {$\boldsymbol{\rightarrow}$};
+				\node[btn,fill=idebtn!45!ideteal,text=ideteal!40] (dbg) at (1.8,8.7) {$\triangleright$};
+				\draw[fill=white,draw=white] (2.35,8.47) rectangle (6.1,8.93);
+				\node[anchor=west,font=\scriptsize] (pl) at (2.45,8.7) {Select Board};
+				\node[font=\tiny] at (5.8,8.7) {$\blacktriangledown$};
+				% Plotter Serial (onda) e Monitor Serial (lupa)
+				\draw[white,thick] (15.55,8.7) -- (15.7,8.7) -- (15.78,8.95) -- (15.9,8.45) -- (15.98,8.7) -- (16.1,8.7);
+				\coordinate (plot) at (15.82,8.7);
+				\draw[white,thick] (16.55,8.72) circle (0.13);
+				\draw[white,thick] (16.68,8.72) -- (16.85,8.72);
+				\fill[white] (16.55,8.72) circle (0.04);
+				\coordinate (mon) at (16.6,8.7);
+				% ---------- barra lateral ----------
+				\fill[idecinza] (0,0) rectangle (0.7,8.3);
+				\draw[gray!70] (0.18,7.85) rectangle (0.52,8.1);                 % pasta
+				\draw[gray!70] (0.18,7.1) rectangle (0.52,7.4);                  % placas
+				\foreach \xx in {0.2,0.3,0.4} \draw[gray!70,thick] (\xx,6.4) -- (\xx,6.75); % bibliotecas
+				\draw[gray!70] (0.35,5.85) circle (0.15); \draw[gray!70] (0.25,5.75) -- (0.45,5.95); % depurar
+				\draw[gray!70] (0.32,5.17) circle (0.12); \draw[gray!70] (0.41,5.08) -- (0.52,4.97); % busca
+				\draw[gray!70] (0.35,0.3) circle (0.17);                          % conta
+				% ---------- aba + editor ----------
+				\fill[idecinza] (0.7,7.85) rectangle (17,8.3);
+				\fill[white] (0.75,7.85) rectangle (3.0,8.25);
+				\draw[ideteal,thick] (0.75,7.86) -- (3.0,7.86);
+				\node[font=\scriptsize] at (1.87,8.05) {sketch\_nov7a.ino};
+				\fill[white] (0.7,2.55) rectangle (17,7.85);
+				\draw[gray!25] (1.45,2.55) -- (1.45,7.85);
+				\foreach \i in {1,...,10} \node[anchor=east,font=\ttfamily\tiny,text=ideteal] at (1.3,7.95-0.3*\i) {\i};
+				\begin{scope}[every node/.style={anchor=west,font=\ttfamily\scriptsize}]
+					\node at (1.55,7.65) {\textcolor{idebtn}{void} \textcolor{idelaranja}{setup}() \{};
+					\node at (1.55,7.35) {\quad\textcolor{gray}{// put your setup code here, to run once:}};
+					\node at (1.55,6.75) {\}};
+					\node at (1.55,6.15) {\textcolor{idebtn}{void} \textcolor{idelaranja}{loop}() \{};
+					\node at (1.55,5.85) {\quad\textcolor{gray}{// put your main code here, to run repeatedly:}};
+					\node at (1.55,5.25) {\}};
+				\end{scope}
+				% ---------- painel de saída ----------
+				\fill[idecinza] (0.7,2.15) rectangle (17,2.55);
+				\node[anchor=west,font=\scriptsize] at (0.8,2.35) {Output};
+				\draw[ideteal,thick] (0.75,2.16) -- (1.65,2.16);
+				\fill[black] (0.7,0) rectangle (17,2.15);
+				\node[anchor=north west,font=\ttfamily\scriptsize,text=white,align=left] at (0.85,2.0) {%
+					Sketch uses 444 bytes (1\%) of program storage space. Maximum is 32256 bytes.\\
+					Global variables use 9 bytes (0\%) of dynamic memory, leaving 2039 bytes for local variables.};
+				% ---------- marcadores ----------
+				\node[num] (n1) at (0.5,10.25) {1};
+				\node[num] (n2) at (1.15,10.25) {2};
+				\node[num] (n3) at (4.2,10.25) {3};
+				\node[num] (n4) at (15.82,10.25) {4};
+				\node[num] (n5) at (16.6,10.25) {5};
+				\draw[seta] (n1) -- (ver);
+				\draw[seta] (n2) -- (car);
+				\draw[seta] (n3) -- (4.2,8.95);
+				\draw[seta] (n4) -- (15.82,9.0);
+				\draw[seta] (n5) -- (16.6,8.9);
+				\node[num] at (10.5,5.2) {6};
+				\node[num] at (15.8,0.45) {7};
+			\end{tikzpicture}
+			\caption{Janela da Arduino IDE 2.3.10.}
+			\label{fig.ide}
+		\end{figure}
+
+		Na barra de ferramentas, o bot\~{a}o \textbf{Verificar} (\textit{Verify}, \bola{1} na Figura~\ref{fig.ide}) compila o c\'{o}digo e indica os erros encontrados, sem envi\'{a}-lo \`{a} placa. O bot\~{a}o \textbf{Carregar} (\textit{Upload}, \bola{2}) compila o c\'{o}digo e o envia \`{a} placa. Antes do primeiro envio, a placa (Arduino UNO) e a porta USB em que ela est\'{a} conectada devem ser escolhidas no menu \textbf{Placa e porta} (\textit{Select Board}, \bola{3}).
+
+		No canto direito da barra ficam o \textbf{Plotter Serial} (\textit{Serial Plotter}, \bola{4}), que desenha um gr\'{a}fico com os valores enviados pela placa, e o \textbf{Monitor Serial} (\textit{Serial Monitor}, \bola{5}), que mostra esses valores como texto. O c\'{o}digo \'{e} escrito no \textbf{editor} \bola{6}, e as mensagens da compila\c{c}\~{a}o, como o espa\c{c}o de mem\'{o}ria ocupado e os erros, aparecem no painel de \textbf{sa\'{i}da} (\textit{Output}, \bola{7}).
+
+		% ESPAÇO RESERVADO: metade de baixo da página 2 (a definir)
+
+		% ===================== PÁGINA 3: CÓDIGO BÁSICO =====================
+		\newpage
+		\subsection{Estrutura de um programa}
+
+		O programa do Arduino, chamado de \textit{sketch}, \'{e} escrito em C/C++ e sempre tem duas fun\c{c}\~{o}es obrigat\'{o}rias. A fun\c{c}\~{a}o \texttt{setup()} \'{e} executada \textbf{uma \'{u}nica vez}, quando a placa \'{e} ligada ou reiniciada, e serve para configurar os pinos. A fun\c{c}\~{a}o \texttt{loop()} \'{e} executada logo em seguida e \textbf{se repete continuamente durante a execu\c{c}\~{a}o do sistema}, enquanto a placa estiver ligada: \'{e} nela que fica a l\'{o}gica do circuito, como mostra a Figura~\ref{fig.estrutura}.
+
+		Essa \'{e} a principal diferen\c{c}a em rela\c{c}\~{a}o aos \textit{CI}: a fun\c{c}\~{a}o de uma porta l\'{o}gica \'{e} fixa e, para mudar o circuito, \'{e} preciso trocar o \textit{CI} e refazer as liga\c{c}\~{o}es. No Arduino, a fun\c{c}\~{a}o \'{e} definida pelo programa. No exemplo da Figura~\ref{fig.estrutura}, o Arduino se comporta como uma porta \textit{NOT}; trocando \texttt{!A} por \texttt{A} ele vira uma liga\c{c}\~{a}o direta, sem mexer em nenhum fio.
+
+		\begin{figure}[H]
+			\centering
+				\begin{tikzpicture}[x=1cm,y=1cm]
+					\node[anchor=north west,font=\ttfamily\small,align=left,inner sep=0pt,text=idetexto] at (0,0) {%
+						\textcolor{idepre}{\#define} CHAVE 2\\
+						\textcolor{idepre}{\#define} LED~~~8\\
+						\textcolor{idebtn}{bool} A;\\[4pt]
+						\textcolor{idebtn}{void} \textcolor{idelaranja}{setup}() \{\\
+						~~\textcolor{idelaranja}{pinMode}(CHAVE, INPUT);\\
+						~~\textcolor{idelaranja}{pinMode}(LED, OUTPUT);\\
+						\}\\[4pt]
+						\textcolor{idebtn}{void} \textcolor{idelaranja}{loop}() \{\\
+						~~A = \textcolor{idelaranja}{digitalRead}(CHAVE);\\
+						~~\textcolor{idelaranja}{digitalWrite}(LED, !A);\\
+						\}};
+					\draw[decorate,decoration={brace,amplitude=5pt},thick] (6.5,-0.05) -- (6.5,-1.25) node[midway,right=7pt,align=left,font=\footnotesize] {nomes dos pinos\\e vari\'{a}veis};
+					\draw[decorate,decoration={brace,amplitude=5pt},thick] (6.5,-1.45) -- (6.5,-2.95) node[midway,right=7pt,align=left,font=\footnotesize] {executa\\uma vez};
+					\draw[decorate,decoration={brace,amplitude=5pt},thick] (6.5,-3.15) -- (6.5,-4.6) node[midway,right=7pt,align=left,font=\footnotesize] {repete durante\\a execu\c{c}\~{a}o};
+				\end{tikzpicture}
+			\caption{Estrutura de um programa.}
+			\label{fig.estrutura}
+		\end{figure}
+
+		As fun\c{c}\~{o}es b\'{a}sicas usadas nas atividades s\~{a}o:
+
+		\begin{itemize}
+			\item \texttt{pinMode(pino, modo)}: define se o pino \'{e} uma sa\'{i}da (\texttt{OUTPUT}) ou uma entrada (\texttt{INPUT});
+			\item \texttt{digitalWrite(pino, valor)}: coloca o pino em n\'{i}vel l\'{o}gico 1 (\texttt{HIGH}, 5\,V) ou 0 (\texttt{LOW}, 0\,V);
+			\item \texttt{digitalRead(pino)}: l\^{e} o n\'{i}vel l\'{o}gico de um pino de entrada e devolve 1 ou 0;
+			\item \texttt{delay(ms)}: espera um tempo, em milissegundos;
+			\item \texttt{Serial.begin(9600)} e \texttt{Serial.println(x)}: enviam valores para o Monitor Serial do computador.
+		\end{itemize}
+
+		% ===================== PÁGINA 4: LIGAÇÃO COM A BANCADA =====================
+		\newpage
+
+		\subsection{Liga\c{c}\~{a}o do Arduino com a bancada}
+
+		O Arduino e os \textit{CI} da bancada trabalham com os mesmos n\'{i}veis l\'{o}gicos (5\,V para 1 e 0\,V para 0). Por isso, os pinos do Arduino podem ser ligados diretamente, com fios, aos conectores das chaves, dos \textit{leds} e das pastilhas. Um pino configurado como \texttt{OUTPUT} faz o papel de uma chave: ele fornece o n\'{i}vel l\'{o}gico. Um pino configurado como \texttt{INPUT} faz o papel de um \textit{led}: ele l\^{e} o n\'{i}vel l\'{o}gico, como mostra a Figura~\ref{fig.ligacao}.
+
+		\begin{figure}[H]
+			\centering
+			\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+				pino/.style={draw,fill=white,minimum size=5pt,inner sep=0pt},
+				comp/.style={draw,minimum width=3.2cm,minimum height=0.8cm,align=center}]
+				% Arduino
+				\draw[thick] (0,-2.7) rectangle (3.2,1.5);
+				\node[font=\small\bfseries] at (1.6,1.05) {Arduino UNO};
+				\foreach \y/\n in {0/D2,-1/D8,-2/GND} {
+					\node[pino] at (3.2,\y) {};
+					\node[anchor=east,font=\footnotesize] at (3.05,\y) {\n};
+				}
+				% Bancada
+				\draw[thick,dashed] (9.2,-2.7) rectangle (13.4,1.5);
+				\node[font=\small\bfseries] at (11.3,1.05) {Bancada};
+				\node[comp] (ch)  at (11.3,0)  {Chave};
+				\node[comp] (led) at (11.3,-1) {\textit{Led} ou pastilha};
+				\node[comp] (gnd) at (11.3,-2) {GND};
+				% fios
+				\draw[-{Latex[length=2.5mm]},thick] (ch.west) -- (3.2,0) node[pos=0.5,above,font=\footnotesize] {o Arduino l\^{e} (\texttt{INPUT})};
+				\draw[-{Latex[length=2.5mm]},thick] (3.2,-1) -- (led.west) node[pos=0.5,above,font=\footnotesize] {o Arduino escreve (\texttt{OUTPUT})};
+				\draw[thick] (3.2,-2) -- (gnd.west) node[pos=0.5,above,font=\footnotesize] {refer\^{e}ncia comum};
+			\end{tikzpicture}
+			\caption{Liga\c{c}\~{a}o Arduino e bancada.}
+			\label{fig.ligacao}
+		\end{figure}
+
+		O \textbf{GND do Arduino deve sempre ser ligado ao GND da bancada}; sem essa liga\c{c}\~{a}o os sinais n\~{a}o t\^{e}m refer\^{e}ncia e o circuito n\~{a}o funciona. O Arduino \'{e} alimentado pelo cabo USB e os \textit{CI} pela bancada, por isso \textbf{nunca ligue o 5V do Arduino no +5V da bancada}. A bancada tamb\'{e}m possui sa\'{i}das de +12V, $-$12V e VADJ: \textbf{nunca} ligue essas tens\~{o}es em um pino do Arduino, pois isso queima o microcontrolador. Os pinos D0 e D1 s\~{a}o usados pela comunica\c{c}\~{a}o USB e n\~{a}o devem ser utilizados. Por fim, \textbf{nunca} ligue uma chave da bancada e um pino \texttt{OUTPUT} do Arduino no mesmo ponto: duas sa\'{i}das ligadas juntas podem danificar os componentes.
+
+		\newpage
+		% ===================== FIM DAS PÁGINAS 2 E 3 =====================
+
+	\section{Atividades}
+
+
+		% ===================== ATIVIDADE 1: XOR =====================
+		\subsection{Atividade 1: implementa\c{c}\~{a}o de uma porta \textit{XOR}}
+
+		O circuito \'{e} representado pela express\~{a}o: $S=A\oplus B=A.\overline{B}+\overline{A}.B$
+
+		Na bancada n\~{a}o existe a porta \textit{XOR}. Para mont\'{a}-la com as pastilhas seriam necess\'{a}rias duas portas \textit{NOT}, duas \textit{AND} e uma \textit{OR}, ou seja, tr\^{e}s \textit{CI} e v\'{a}rios fios. Com o Arduino, as chaves $A$ e $B$ da bancada s\~{a}o lidas pelos pinos D2 e D3, a express\~{a}o \'{e} calculada em uma \'{u}nica linha de c\'{o}digo e o resultado $S$ \'{e} enviado pelo pino D8 para um \textit{led} da bancada. O circuito e a tabela verdade est\~{a}o na Figura~\ref{fig.ativ1}, e o programa, no C\'{o}digo~\ref{cod.ativ1}.
+
+		\begin{figure}[H]
+			\centering
+			\subfloat[Circuito L\'{o}gico]{
+				\begin{minipage}[b]{.3\linewidth}
+					\centering
+					\begin{tikzpicture}[circuit logic US, circuit symbol unit=0.5cm, circuit symbol size=width 3 height 3]
+						\node[xor gate US, draw, logic gate inputs=nn] (xor) {};
+						\draw (xor.input 1) -- ++(-0.5,0) node[left] {$A$};
+						\draw (xor.input 2) -- ++(-0.5,0) node[left] {$B$};
+						\draw (xor.output) -- ++(0.5,0) node[right] {$S$};
+					\end{tikzpicture}
+					\par\vspace{0.6cm}
+				\end{minipage}
+			}
+			\quad
+			\subfloat[Tabela Verdade da express\~{a}o \textit{S}]{
+				\begin{minipage}[b]{.3\linewidth}
+					\centering
+					\begin{tabular}{cc||c}
+						\hline A & B & S \\
+						\hline 0 & 0 & 0 \\
+						0 & 1 & 1 \\
+						1 & 0 & 1 \\
+						1 & 1 & 0 \\
+						\hline
+					\end{tabular}
+					\par\vspace{0pt}
+				\end{minipage}
+			}
+
+			\caption{Atividade 1.}
+			\label{fig.ativ1}
+		\end{figure}
+
+		\begin{lstlisting}[caption={Porta \textit{XOR} implementada no Arduino.},label={cod.ativ1}]
+#define CHAVE_A 2       // chave A da bancada no pino 2
+#define CHAVE_B 3       // chave B da bancada no pino 3
+#define LED     8       // led S da bancada no pino 8
+
+bool A, B, S;
+
+void setup()
+{
+  pinMode(CHAVE_A, INPUT);    // o Arduino lê a chave A
+  pinMode(CHAVE_B, INPUT);    // o Arduino lê a chave B
+  pinMode(LED, OUTPUT);       // o Arduino escreve no led
+}
+
+void loop()
+{
+  A = digitalRead(CHAVE_A);
+  B = digitalRead(CHAVE_B);
+  // XOR: o mesmo que S = (A && !B) || (!A && B);
+  S = A != B;                 // S = A XOR B
+  digitalWrite(LED, S);       // S = 1 acende o led, S = 0 apaga
+}
+\end{lstlisting}
+
+		% ===================== ATIVIDADE 2: XOR + AND =====================
+		\newpage
+		\subsection{Atividade 2: Arduino e pastilha no mesmo circuito}
+
+		O circuito \'{e} representado pela express\~{a}o: $S=(A\oplus B).C$
+
+		Nesta atividade o Arduino e uma pastilha trabalham juntos. O Arduino l\^{e} as chaves $A$ e $B$ da bancada, calcula $X=A\oplus B$ e envia $X$ pelo pino D8 para uma entrada da porta \textit{AND} do \textit{CI} 7408 (pino 1). A chave $C$ \'{e} ligada na outra entrada (pino 2) e a sa\'{i}da do \textit{CI} (pino 3) acende o \textit{led} $S$. Assim, o Arduino faz o papel da porta que a bancada n\~{a}o tem, e o restante do circuito continua sendo montado na \textit{protoboard}. A Figura~\ref{fig.ativ2} mostra o circuito, com a parte feita pelo Arduino destacada, e o C\'{o}digo~\ref{cod.ativ2} mostra o programa.
+
+		\begin{figure}[H]
+			\centering
+			\subfloat[Circuito L\'{o}gico]{
+				\begin{minipage}[b]{.45\linewidth}
+					\centering
+					\begin{tikzpicture}[circuit logic US, circuit symbol unit=0.5cm, circuit symbol size=width 3 height 3]
+						\node[xor gate US, draw, logic gate inputs=nn] (xor) at (0,0) {};
+						\node[and gate US, draw, logic gate inputs=nn] (and) at (2.6,-0.5) {};
+						\draw (xor.input 1) -- ++(-0.5,0) node[left] {$A$};
+						\draw (xor.input 2) -- ++(-0.5,0) node[left] {$B$};
+						\draw (xor.output) -- ++(0.4,0) |- (and.input 1);
+						\node[above,font=\small] at ($(xor.output)+(0.25,0)$) {$X$};
+						\draw (and.input 2) -- ++(-0.4,0) |- (-1.3,-1.6) node[left] {$C$};
+						\draw (and.output) -- ++(0.5,0) node[right] {$S$};
+						\draw[dashed] (-1.0,-0.9) rectangle (1.0,0.9);
+						\node[font=\footnotesize] at (0,1.15) {Arduino};
+					\end{tikzpicture}
+				\end{minipage}
+			}
+			\quad
+			\subfloat[Tabela Verdade da express\~{a}o \textit{S}]{
+				\begin{minipage}[b]{.3\linewidth}
+					\centering
+					\begin{tabular}{ccc|c||c}
+						\hline A & B & C & X & S \\
+						\hline 0 & 0 & 0 & 0 & 0 \\
+						0 & 0 & 1 & 0 & 0 \\
+						0 & 1 & 0 & 1 & 0 \\
+						0 & 1 & 1 & 1 & 1 \\
+						1 & 0 & 0 & 1 & 0 \\
+						1 & 0 & 1 & 1 & 1 \\
+						1 & 1 & 0 & 0 & 0 \\
+						1 & 1 & 1 & 0 & 0 \\
+						\hline
+					\end{tabular}
+					\par\vspace{0pt}
+				\end{minipage}
+			}
+
+			\caption{Atividade 2.}
+			\label{fig.ativ2}
+		\end{figure}
+
+		\begin{lstlisting}[caption={Arduino calculando $X=A\oplus B$ para o \textit{CI} 7408.},label={cod.ativ2}]
+#define CHAVE_A 2       // chave A da bancada no pino 2
+#define CHAVE_B 3       // chave B da bancada no pino 3
+#define SAIDA_X 8       // X vai para o pino 1 do 7408
+
+bool A, B, X;
+
+void setup()
+{
+  pinMode(CHAVE_A, INPUT);    // o Arduino lê a chave A
+  pinMode(CHAVE_B, INPUT);    // o Arduino lê a chave B
+  pinMode(SAIDA_X, OUTPUT);   // o Arduino escreve na entrada do CI
+}
+
+void loop()
+{
+  A = digitalRead(CHAVE_A);
+  B = digitalRead(CHAVE_B);
+  X = A != B;                 // X = A XOR B
+  digitalWrite(SAIDA_X, X);   // o 7408 calcula S = X.C
+}
+\end{lstlisting}
+
+		% ===================== ATIVIDADE 3: OR OBSERVADO =====================
+		\newpage
+		\subsection{Atividade 3: tabela verdade no Monitor Serial}
+
+		O circuito \'{e} representado pela express\~{a}o: $S=A+B$
+
+		A porta \textit{OR} do \textit{CI} 7432 \'{e} montada normalmente na \textit{protoboard}: as chaves $A$ e $B$ v\~{a}o para os pinos 1 e 2 e a sa\'{i}da (pino 3) acende o \textit{led} $S$. O Arduino \'{e} ligado nos mesmos pontos ($A$ em D2, $B$ em D3 e $S$ em D4), com todos os pinos como \texttt{INPUT}: ele n\~{a}o altera o circuito, apenas observa. A cada segundo, os valores de $A$, $B$ e $S$ aparecem no Monitor Serial do computador. O \textit{led} mostra apenas o estado atual, enquanto o Monitor Serial guarda todo o hist\'{o}rico, permitindo conferir a tabela verdade completa do \textit{CI}, apresentada na Figura~\ref{fig.ativ3}. O programa est\'{a} no C\'{o}digo~\ref{cod.ativ3}.
+
+		\begin{figure}[H]
+			\centering
+			\subfloat[Circuito L\'{o}gico]{
+				\begin{minipage}[b]{.45\linewidth}
+					\centering
+					\begin{tikzpicture}[circuit logic US, circuit symbol unit=0.5cm, circuit symbol size=width 3 height 3]
+						\node[or gate US, draw, logic gate inputs=nn] (or) at (0,0) {};
+						\draw (or.input 1) -- ++(-1.0,0) node[left] {$A$};
+						\draw (or.input 2) -- ++(-1.0,0) node[left] {$B$};
+						\draw (or.output) -- ++(1.0,0) node[right] {$S$};
+						% derivações para o Arduino
+						\fill ($(or.input 1)+(-0.7,0)$) circle (1.5pt);
+						\fill ($(or.input 2)+(-0.4,0)$) circle (1.5pt);
+						\fill ($(or.output)+(0.5,0)$) circle (1.5pt);
+						\draw ($(or.input 1)+(-0.7,0)$) -- ++(0,-1.55);
+						\draw ($(or.input 2)+(-0.4,0)$) -- ++(0,-1.05);
+						\draw ($(or.output)+(0.5,0)$) -- ++(0,-1.3);
+						\draw[dashed] (-1.9,-2.4) rectangle (2.0,-1.45);
+						\node[font=\footnotesize] at (0.05,-1.92) {Arduino};
+					\end{tikzpicture}
+				\end{minipage}
+			}
+			\quad
+			\subfloat[Tabela Verdade da express\~{a}o \textit{S}]{
+				\begin{minipage}[b]{.3\linewidth}
+					\centering
+					\begin{tabular}{cc||c}
+						\hline A & B & S \\
+						\hline 0 & 0 & 0 \\
+						0 & 1 & 1 \\
+						1 & 0 & 1 \\
+						1 & 1 & 1 \\
+						\hline
+					\end{tabular}
+					\par\vspace{0.6cm}
+				\end{minipage}
+			}
+
+			\caption{Atividade 3.}
+			\label{fig.ativ3}
+		\end{figure}
+
+		\begin{lstlisting}[caption={Tabela verdade do 7432 no Monitor Serial.},label={cod.ativ3}]
+#define PINO_A 2        // chave A (pino 1 do 7432)
+#define PINO_B 3        // chave B (pino 2 do 7432)
+#define PINO_S 4        // saída S do 7432 (pino 3)
+
+bool A, B, S;
+
+void setup()
+{
+  pinMode(PINO_A, INPUT);     // o Arduino apenas lê:
+  pinMode(PINO_B, INPUT);     // nenhum pino é OUTPUT
+  pinMode(PINO_S, INPUT);
+  Serial.begin(9600);         // inicia a comunicação com o computador
+  Serial.println("A B | S");  // cabeçalho da tabela
+}
+
+void loop()
+{
+  A = digitalRead(PINO_A);
+  B = digitalRead(PINO_B);
+  S = digitalRead(PINO_S);    // lê a saída do CI
+  Serial.print(A);
+  Serial.print(" ");
+  Serial.print(B);
+  Serial.print(" | ");
+  Serial.println(S);          // println pula para a próxima linha
+  delay(1000);                // uma linha por segundo
+}
+\end{lstlisting}
+
+		% ===================== ATIVIDADE 4: CONTANDO MUDANÇAS =====================
+		\newpage
+		\subsection{Atividade 4: contando mudan\c{c}as e medindo o tempo}
+
+		O circuito \'{e} representado pela express\~{a}o: $S=\overline{A}$
+
+		A porta \textit{NOT} do \textit{CI} 7404 \'{e} montada na \textit{protoboard} com a chave $A$ no pino 1 e a sa\'{i}da $S$ (pino 2) no \textit{led} da bancada. O Arduino observa a sa\'{i}da $S$ pelo pino D4, como \texttt{INPUT}. Cada vez que a chave $A$ \'{e} alterada, o Arduino percebe que $S$ mudou, soma 1 em um contador e calcula quanto tempo passou desde a mudan\c{c}a anterior. Para isso ele usa a fun\c{c}\~{a}o \texttt{millis()}, que devolve o tempo, em milissegundos, desde que a placa foi ligada. A \textit{protoboard} sozinha mostra apenas o estado atual do circuito; o Arduino lembra o que j\'{a} aconteceu e mede o tempo entre os eventos. Se, ao mover a chave uma \'{u}nica vez, o contador aumentar mais de uma vez, anote o que aconteceu: esse fen\^{o}meno ser\'{a} estudado no desafio final. O circuito est\'{a} na Figura~\ref{fig.ativ4} e o programa, no C\'{o}digo~\ref{cod.ativ4}.
+
+		\begin{figure}[H]
+			\centering
+			\subfloat[Circuito L\'{o}gico]{
+				\begin{minipage}[b]{.45\linewidth}
+					\centering
+					\begin{tikzpicture}[circuit logic US, circuit symbol unit=0.5cm, circuit symbol size=width 3 height 3]
+						\node[not gate US, draw] (not) at (0,0) {};
+						\draw (not.input) -- ++(-1.0,0) node[left] {$A$};
+						\draw (not.output) -- ++(1.0,0) node[right] {$S$};
+						\fill ($(not.output)+(0.5,0)$) circle (1.5pt);
+						\draw ($(not.output)+(0.5,0)$) -- ++(0,-1.0);
+						\draw[dashed] ($(not.output)+(-0.5,-1.0)$) rectangle ($(not.output)+(1.5,-1.9)$);
+						\node[font=\footnotesize] at ($(not.output)+(0.5,-1.45)$) {Arduino};
+					\end{tikzpicture}
+				\end{minipage}
+			}
+			\quad
+			\subfloat[Tabela Verdade da express\~{a}o \textit{S}]{
+				\begin{minipage}[b]{.3\linewidth}
+					\centering
+					\begin{tabular}{c||c}
+						\hline A & S \\
+						\hline 0 & 1 \\
+						1 & 0 \\
+						\hline
+					\end{tabular}
+					\par\vspace{0.6cm}
+				\end{minipage}
+			}
+
+			\caption{Atividade 4.}
+			\label{fig.ativ4}
+		\end{figure}
+
+		\begin{lstlisting}[caption={Contador de mudan\c{c}as da sa\'{i}da do 7404.},label={cod.ativ4}]
+#define PINO_S 4        // saída S do 7404 (pino 2)
+
+bool S, anterior;
+int contador = 0;                   // quantas vezes S mudou
+unsigned long agora, ultimo = 0;    // tempos em milissegundos
+
+void setup()
+{
+  pinMode(PINO_S, INPUT);           // o Arduino observa a saída do CI
+  Serial.begin(9600);
+  anterior = digitalRead(PINO_S);   // guarda o valor inicial de S
+}
+
+void loop()
+{
+  S = digitalRead(PINO_S);
+  if (S != anterior) {              // S mudou?
+    agora = millis();               // tempo atual
+    contador++;                     // soma 1 no contador
+    Serial.print("Evento ");  Serial.print(contador);
+    Serial.print(": S = ");   Serial.print(S);
+    Serial.print(", ");       Serial.print(agora - ultimo);
+    Serial.println(" ms desde o anterior");
+    ultimo = agora;
+    anterior = S;                   // guarda S para a próxima comparação
+  }
+}
+\end{lstlisting}
+
+		% ===================== ATIVIDADE 5: SENSOR DE TEMPERATURA =====================
+		\newpage
+		\subsection{Atividade 5: lendo um sensor de temperatura}
+
+		O sensor \'{e} transformado em n\'{i}vel l\'{o}gico pela regra: $Y=1$ se $V\leq \mathit{LIMITE}$, sen\~{a}o $Y=0$
+
+		O sensor de temperatura NTC \'{e} um resistor cuja resist\^{e}ncia diminui quando ele esquenta. Ele \'{e} ligado diretamente no Arduino, sem nenhum outro componente: uma perna no pino A0 e a outra no GND. O pr\'{o}prio Arduino possui um resistor interno, ativado com \texttt{INPUT\_PULLUP}, que junto com o NTC permite medir a temperatura. Diferente das chaves, o pino A0 n\~{a}o fornece apenas 0 ou 1: o Arduino l\^{e} um valor $V$ entre 0 (0\,V) e 1023 (5\,V), que diminui quando o sensor \'{e} aquecido pelos dedos. O programa compara $V$ com um valor $\mathit{LIMITE}$ e transforma a leitura em um n\'{i}vel l\'{o}gico $Y$, que acende um \textit{led} da bancada pelo pino D8. No Monitor Serial aparecem $V$ e $Y$ a cada meio segundo. Observe $V$ com o sensor parado e enquanto o segura entre os dedos, e escolha o valor de $\mathit{LIMITE}$ entre esses dois valores para ver $Y$ passar de 0 para 1. A liga\c{c}\~{a}o do sensor e a regra da sa\'{i}da $Y$ est\~{a}o na Figura~\ref{fig.ativ5}, e o programa, no C\'{o}digo~\ref{cod.ativ5}.
+
+		\begin{figure}[H]
+			\centering
+			\subfloat[Liga\c{c}\~{a}o do sensor]{
+				\begin{minipage}[b]{.45\linewidth}
+					\centering
+					\begin{circuitikz}[scale=0.85, transform shape]
+						\draw (0,2.4) node[above] {A0 (Arduino)} to[thermistor ntc, l=NTC, o-] (0,0) node[ground] {};
+						\node[right] at (0.25,0) {GND (Arduino)};
+					\end{circuitikz}
+				\end{minipage}
+			}
+			\quad
+			\subfloat[Regra da sa\'{i}da \textit{Y}]{
+				\begin{minipage}[b]{.3\linewidth}
+					\centering
+					\begin{tabular}{c||c}
+						\hline V & Y \\
+						\hline $V>\mathit{LIMITE}$ & 0 \\
+						$V\leq \mathit{LIMITE}$ & 1 \\
+						\hline
+					\end{tabular}
+					\par\vspace{0.8cm}
+				\end{minipage}
+			}
+
+			\caption{Atividade 5.}
+			\label{fig.ativ5}
+		\end{figure}
+
+		\begin{lstlisting}[caption={Leitura do sensor de temperatura NTC.},label={cod.ativ5}]
+#define SENSOR A0       // uma perna do NTC no A0 e a outra no GND
+#define LED    8        // Y vai para um led da bancada
+#define LIMITE 200      // valor de V que separa Y = 0 de Y = 1
+
+int  V;                 // leitura do sensor: 0 a 1023
+bool Y;                 // leitura transformada em 0 ou 1
+
+void setup()
+{
+  pinMode(SENSOR, INPUT_PULLUP);  // liga o resistor interno do Arduino
+  pinMode(LED, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop()
+{
+  V = analogRead(SENSOR);     // lê o sensor (0 a 1023)
+  Y = (V <= LIMITE);          // quente: V diminui e Y vira 1
+  digitalWrite(LED, Y);       // mostra Y no led da bancada
+  Serial.print("V = ");
+  Serial.print(V);
+  Serial.print("   Y = ");
+  Serial.println(Y);
+  delay(500);                 // uma leitura a cada meio segundo
+}
+\end{lstlisting}
+
+
+\end{document}
