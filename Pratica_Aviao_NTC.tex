@@ -33,9 +33,7 @@ $< 4.800$ rpm. Nos demais casos, $W = 0$.
 Os sensores $R$ e $P$ serão representados por níveis lógicos $0$ e $1$ nas chaves do \emph{protoboard}.
 O sensor $T$, entretanto, será um sensor de temperatura NTC real, ligado a uma entrada analógica do
 Arduino (Figura~\ref{fig:ntc}), e o calor da sua mão fará o papel do motor superaquecido. O Arduino lê o
-NTC como um valor $N \in [0, 1023]$, e não como um nível lógico. Neste trabalho não vamos calcular a
-temperatura em $^{\circ}$C a partir da resistência do NTC: os $93{,}3\,^{\circ}$C representam o limite do motor,
-e no Arduino esse limite será um valor de $N$ escolhido por você. Você deverá, portanto, transformar $N$
+NTC como um valor $N \in [0, 1023]$, e não como um nível lógico. Você deverá, portanto, transformar $N$
 em $T \in \{0, 1\}$ e utilizar $T$, $P$ e $R$ em um circuito lógico projetado por você para controlar
 $W$. Esse circuito poderá ser implementado no Arduino, nas pastilhas do \emph{protoboard} ou combinando
 os dois.
